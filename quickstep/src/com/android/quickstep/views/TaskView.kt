@@ -1600,6 +1600,20 @@ constructor(
             "startActivityFromRecentsAsync",
             taskIds.contentToString(),
         )
+        val key = firstTaskContainer.task.key
+        if (KemuAppTabs.usesAppTabForRecents(context, key)) {
+            val pending = RunnableList()
+            // Quickstep animates the card on the desktop before switching displays.
+            val options = ActivityOptions.makeCustomTaskAnimation(context, 0, 0, null, null, null)
+            options.launchWindowingMode = WINDOWING_MODE_FULLSCREEN
+            KemuAppTabs.startRecentTab(context, key, options, true) { result ->
+                if (result == KemuAppTabs.LaunchResult.FAILED) {
+                    notifyTaskLaunchFailed("launchAsStaticTile")
+                }
+                pending.executeAllAndDestroy()
+            }
+            return pending
+        }
         val opts =
             container.getActivityLaunchOptions(this, null).apply {
                 options.launchDisplayId = displayId
@@ -1607,22 +1621,6 @@ constructor(
                 // sure fullscreen apps remain fullscreen we set the windowing mode explicitly.
                 options.launchWindowingMode = WINDOWING_MODE_FULLSCREEN
             }
-        val key = firstTaskContainer.task.key
-        if (KemuAppTabs.usesAppTabForRecents(context, key)) {
-            val pending = RunnableList()
-            KemuAppTabs.startRecentTab(context, key, opts.options) { result ->
-                if (result == KemuAppTabs.LaunchResult.STARTED) {
-                    val callbacks = finishStaticTileLaunch(true, opts)
-                    if (callbacks != null) callbacks.add(pending::executeAllAndDestroy)
-                    else pending.executeAllAndDestroy()
-                } else {
-                    if (result == KemuAppTabs.LaunchResult.FAILED) notifyTaskLaunchFailed("launchAsStaticTile")
-                    opts.onEndCallback.executeAllAndDestroy()
-                    pending.executeAllAndDestroy()
-                }
-            }
-            return pending
-        }
         return finishStaticTileLaunch(
             ActivityManagerWrapper.getInstance().startActivityFromRecents(key, opts.options), opts
         )

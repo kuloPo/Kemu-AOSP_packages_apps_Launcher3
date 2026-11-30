@@ -90,6 +90,7 @@ import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
+import android.app.TaskInfo;
 import android.content.Context;
 import android.content.Intent;
 import android.content.LocusId;
@@ -2991,6 +2992,13 @@ public abstract class RecentsView<
         } else {
             Log.d(TAG, "reloadIfNeeded - task list still valid: " + mAppliedTaskListChangeId);
         }
+    }
+
+    /** Prepares the selected tab's fullscreen card before the desktop takes focus. */
+    public void showAppTabSnapshot(TaskInfo task, ThumbnailData snapshot) {
+        showCurrentTask(GroupedTaskInfo.forFullscreenTasks(task), "showAppTabSnapshot");
+        setRunningTaskViewShowScreenshot(true, Collections.singletonMap(task.taskId, snapshot));
+        setTaskThumbnailSplashAlpha(0f);
     }
 
     private void setActiveGestureGroupedTaskInfo(GroupedTaskInfo groupedTaskInfo) {

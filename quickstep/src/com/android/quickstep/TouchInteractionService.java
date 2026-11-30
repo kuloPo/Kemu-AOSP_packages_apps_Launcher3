@@ -253,9 +253,7 @@ public class TouchInteractionService extends Service {
                     }
                 }
                 TaskUtils.closeSystemWindowsAsync(CLOSE_SYSTEM_WINDOWS_REASON_RECENTS);
-                if (KemuAppTabs.focusDesktopForOverview(tis)) {
-                    tis.mOverviewCommandHelper.addCommand(CommandType.SHOW_WITH_FOCUS, DEFAULT_DISPLAY);
-                } else {
+                if (!KemuAppTabs.showOverviewFromTab(tis)) {
                     tis.mOverviewCommandHelper.addCommand(CommandType.TOGGLE, displayId);
                 }
             });
@@ -280,9 +278,7 @@ public class TouchInteractionService extends Service {
                 if (triggeredFromAltTab) {
                     TaskUtils.closeSystemWindowsAsync(CLOSE_SYSTEM_WINDOWS_REASON_RECENTS);
                     tis.mOverviewCommandHelper.addCommand(CommandType.SHOW_ALT_TAB, displayId);
-                } else if (KemuAppTabs.focusDesktopForOverview(tis)) {
-                    tis.mOverviewCommandHelper.addCommand(CommandType.SHOW_WITH_FOCUS, DEFAULT_DISPLAY);
-                } else {
+                } else if (!KemuAppTabs.showOverviewFromTab(tis)) {
                     tis.mOverviewCommandHelper.addCommand(
                             enableMetaTabToggleInOverview()
                                     ? CommandType.TOGGLE_WITH_FOCUS
