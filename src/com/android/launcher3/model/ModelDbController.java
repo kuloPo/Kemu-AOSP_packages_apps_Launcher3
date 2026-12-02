@@ -44,6 +44,7 @@ import com.android.launcher3.AutoInstallsLayout;
 import com.android.launcher3.ConstantItem;
 import com.android.launcher3.DefaultLayoutParser;
 import com.android.launcher3.EncryptionType;
+import com.android.launcher3.FlatWorkspace;
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.LauncherFiles;
@@ -372,8 +373,9 @@ public class ModelDbController {
                     GridMigrationOption.Companion.from(
                             destDeviceState.getColumns(), destDeviceState.getRows());
             if (sourceGridMigrationOption != null && destinationGridMigrationOption != null
-                    && sourceGridMigrationOption.canMigrate(destinationGridMigrationOption,
-                    isAfterRestore)) {
+                    && (FlatWorkspace.isEnabled(mContext)
+                            || sourceGridMigrationOption.canMigrate(destinationGridMigrationOption,
+                                    isAfterRestore))) {
                 mOpenHelper = createDatabaseHelper(true, new DeviceGridState(mIdp).getDbFile());
                 gridSizeMigrationLogic.migrateGrid(srcDeviceState, destDeviceState,
                         mOpenHelper, oldHelper.getWritableDatabase(), isDestNewDb, modelDelegate);
